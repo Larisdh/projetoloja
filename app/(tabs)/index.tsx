@@ -1,98 +1,157 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+'use client';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import React, { useState } from 'react';
+// ...existing code...
+// substituído next/navigation por expo-router para evitar erro de resolução do módulo
+import { useRouter } from 'expo-router';
 
-export default function HomeScreen() {
+export default function LoginPage() {
+  const router = useRouter();
+  const [showManagerLogin, setShowManagerLogin] = useState(false);
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+
+  const enterAsCustomer = () => {
+    router.push('/produtos');
+  };
+
+  const submitManager = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (password === '1234') {
+      router.push('/explore');
+    } else {
+      setError('Senha incorreta');
+    }
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <main style={styles.container}>
+      <div style={styles.card}>
+        <h1 style={styles.title}>Bem-vindo ao TechMarket</h1>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        <div style={styles.actions}>
+          <button style={styles.button} onClick={enterAsCustomer}>
+            Entrar como cliente
+          </button>
+
+          <button
+            style={{ ...styles.button, ...styles.ghost }}
+            onClick={() => {
+              setError('');
+              setPassword('');
+              setShowManagerLogin((s) => !s);
+            }}
+            type="button"
+          >
+            Entrar como gerente
+          </button>
+        </div>
+
+        {showManagerLogin && (
+          <form onSubmit={submitManager} style={styles.form}>
+            <label style={styles.label}>
+              Senha do gerente
+              <input
+                autoFocus
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                style={styles.input}
+                placeholder="Digite a senha"
+                aria-label="Senha do gerente"
+              />
+            </label>
+            <div style={styles.formActions}>
+              <button type="submit" style={styles.button}>
+                Entrar
+              </button>
+              <button
+                type="button"
+                style={{ ...styles.button, ...styles.ghost }}
+                onClick={() => {
+                  setShowManagerLogin(false);
+                  setPassword('');
+                  setError('');
+                }}
+              >
+                Cancelar
+              </button>
+            </div>
+            {error && <p style={styles.error}>{error}</p>}
+          </form>
+        )}
+      </div>
+    </main>
   );
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+const styles: Record<string, React.CSSProperties> = {
+  container: {
+    minHeight: '100vh',
+    display: 'flex',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
+    background: '#f6f8fa',
+    padding: 20,
   },
-  stepContainer: {
-    gap: 8,
+  card: {
+    width: '100%',
+    maxWidth: 420,
+    padding: 24,
+    borderRadius: 8,
+    boxShadow: '0 6px 18px rgba(0,0,0,0.08)',
+    background: '#fff',
+  },
+  title: {
+    margin: 0,
+    marginBottom: 16,
+    fontSize: 20,
+    textAlign: 'center',
+  },
+  actions: {
+    display: 'flex',
+    gap: 12,
+    justifyContent: 'center',
+    marginBottom: 12,
+    flexWrap: 'wrap',
+  },
+  button: {
+    padding: '10px 16px',
+    borderRadius: 6,
+    border: 'none',
+    cursor: 'pointer',
+    background: '#0070f3',
+    color: '#fff',
+    fontWeight: 600,
+  },
+  ghost: {
+    background: '#eaeef8',
+    color: '#111827',
+  },
+  form: {
+    marginTop: 8,
+  },
+  label: {
+    display: 'block',
+    fontSize: 14,
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  input: {
+    width: '100%',
+    padding: '8px 10px',
+    borderRadius: 6,
+    border: '1px solid #d1d5db',
+    marginTop: 6,
+    boxSizing: 'border-box',
   },
-});
+  formActions: {
+    display: 'flex',
+    gap: 8,
+    marginTop: 12,
+  },
+  error: {
+    color: '#b91c1c',
+    marginTop: 8,
+  },
+};
